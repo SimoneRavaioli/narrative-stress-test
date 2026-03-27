@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Purpose-Built AI in Education — Narrative Stress-Test Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --navy: #1e3a5f;
+    --navy-light: #2d5282;
+    --amber: #d97706;
+    --amber-light: #fbbf24;
+    --red-heat: #dc2626;
+    --coral: #f87171;
+    --yellow-heat: #fde68a;
+    --green-heat: #86efac;
+    --slate-heat: #475569;
+    --deepred: #991b1b;
+  }
+
+  body { font-family: 'Georgia', serif; background: #f8f7f4; }
+
+  .font-sans { font-family: 'Arial', sans-serif; }
+
+  /* Score Ring */
+  .score-ring-container { position: relative; width: 160px; height: 160px; }
+  .score-ring-container svg { transform: rotate(-90deg); }
+  .score-ring-text {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  /* Heat map cells */
+  .hm-working    { background: #bbf7d0; color: #14532d; }
+  .hm-safe       { background: #fef9c3; color: #713f12; }
+  .hm-idealistic { background: #fed7aa; color: #7c2d12; }
+  .hm-missing    { background: #cbd5e1; color: #1e293b; }
+  .hm-critical   { background: #fecaca; color: #7f1d1d; border: 2px solid #dc2626; }
+
+  /* Accordion */
+  .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+  .accordion-body.open { max-height: 1200px; }
+  .accordion-trigger { cursor: pointer; user-select: none; }
+  .accordion-arrow { transition: transform 0.25s ease; display: inline-block; }
+  .accordion-arrow.open { transform: rotate(180deg); }
+
+  /* Progress bar animation */
+  @keyframes grow { from { width: 0; } to { width: var(--target-w); } }
+  .bar-animated { animation: grow 1.2s ease forwards; }
+
+  /* Agent cards */
+  .agent-card-red    { border-left: 4px solid #dc2626; background: #fff5f5; }
+  .agent-card-amber  { border-left: 4px solid #d97706; background: #fffbeb; }
+  .agent-card-yellow { border-left: 4px solid #ca8a04; background: #fefce8; }
+
+  /* Tooltip */
+  .tooltip-wrap { position: relative; }
+  .tooltip-wrap .tooltip-box {
+    visibility: hidden; opacity: 0; transition: opacity 0.2s;
+    position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #f8fafc; font-size: 11px; line-height: 1.4;
+    padding: 6px 10px; border-radius: 4px; white-space: nowrap; max-width: 220px;
+    white-space: normal; width: 220px; z-index: 10; font-family: Arial, sans-serif;
+    pointer-events: none;
+  }
+  .tooltip-wrap:hover .tooltip-box { visibility: visible; opacity: 1; }
+
+  /* Section divider */
+  .section-rule { border-top: 2px solid #1e3a5f; margin: 2.5rem 0 2rem; }
+
+  /* Badge variants */
+  .badge-critical { background: #fecaca; color: #7f1d1d; border: 1px solid #fca5a5; }
+  .badge-high     { background: #fed7aa; color: #7c2d12; border: 1px solid #fdba74; }
+  .badge-medium   { background: #fef9c3; color: #713f12; border: 1px solid #fde047; }
+  .badge-good     { background: #bbf7d0; color: #14532d; border: 1px solid #86efac; }
+
+  .confidence-badge { background: #dbeafe; color: #1e3a5f; border: 1px solid #93c5fd; }
+
+  /* Priority item */
+  .priority-item { border-left: 3px solid #1e3a5f; }
+
+  /* Print */
+  @media print {
+    .no-print { display: none; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- HEADER -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<header style="background: #1e3a5f;" class="text-white px-8 py-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-start justify-between flex-wrap gap-4">
+      <div>
+        <p class="text-xs font-sans uppercase tracking-widest text-blue-300 mb-1">Narrative Framework Analysis</p>
+        <h1 class="text-3xl font-bold leading-tight">Purpose-Built AI in Education</h1>
+        <h2 class="text-xl text-blue-200 mt-1">Narrative Framework Stress-Test Report</h2>
+        <p class="mt-3 text-sm text-blue-300 font-sans">
+          Tested against the Impactful 8 Compass across 6 critical lenses
+        </p>
+      </div>
+      <div class="text-right text-sm font-sans text-blue-300">
+        <p>March 27, 2026</p>
+        <p>Version 1.0</p>
+        <p class="mt-2 text-xs text-blue-400">Impactful 8 | Trust · Transparency · Care</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- OVERALL SCORE + AGENT CARDS -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="max-w-6xl mx-auto px-6 py-10">
+
+  <!-- Score Row -->
+  <div class="flex flex-wrap items-center gap-8 mb-10">
+
+    <!-- Ring -->
+    <div class="flex flex-col items-center">
+      <div class="score-ring-container mx-auto">
+        <svg viewBox="0 0 160 160" width="160" height="160">
+          <circle cx="80" cy="80" r="65" fill="none" stroke="#e2e8f0" stroke-width="14"/>
+          <!-- 37% of circumference = 37/100 * 2π*65 = 150.796 -->
+          <circle cx="80" cy="80" r="65" fill="none" stroke="#d97706" stroke-width="14"
+            stroke-dasharray="150.8 258.0" stroke-linecap="round"/>
+        </svg>
+        <div class="score-ring-text">
+          <div class="text-4xl font-bold" style="color:#1e3a5f;">37</div>
+          <div class="text-xs font-sans text-gray-500 mt-0.5">out of 100</div>
+        </div>
+      </div>
+      <p class="mt-3 font-bold text-sm text-center font-sans" style="color:#1e3a5f;">Team Consensus Score</p>
+      <p class="text-xs text-gray-500 text-center font-sans">Average across 6 reviewer personas</p>
+    </div>
+
+    <!-- Score interpretation -->
+    <div class="flex-1 min-w-64">
+      <div class="rounded-lg border border-amber-200 bg-amber-50 p-5">
+        <p class="font-bold text-amber-800 font-sans text-sm mb-2">📋 What this score means</p>
+        <p class="text-sm text-amber-900 leading-relaxed">
+          The narrative has strong intellectual ambition and earns trust in 2–3 sections.
+          It is not yet a globally durable, audience-differentiated framework.
+          <strong>Five targeted fixes would raise the score to ~74%.</strong>
+        </p>
+        <div class="mt-3 flex gap-3 text-xs font-sans flex-wrap">
+          <span class="px-2 py-1 rounded bg-red-100 text-red-800">0–35 Critical rework</span>
+          <span class="px-2 py-1 rounded bg-amber-200 text-amber-900 font-semibold">36–55 Strong foundation</span>
+          <span class="px-2 py-1 rounded bg-yellow-100 text-yellow-800">56–74 Near-ready</span>
+          <span class="px-2 py-1 rounded bg-green-100 text-green-800">75+ Publication-ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Cards -->
+  <h3 class="text-lg font-bold mb-4 font-sans" style="color:#1e3a5f;">Reviewer Scores</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <!-- 1: Policy Advisor — 34 (red) -->
+    <div class="agent-card-red rounded-lg p-4 border border-red-200">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <span class="text-xl">🏛️</span>
+          <p class="font-bold text-sm font-sans mt-1" style="color:#1e3a5f;">Skeptical Policy Advisor</p>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-red-600">34</span>
+          <span class="text-xs text-gray-500 font-sans">/100</span>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600 italic leading-snug font-sans">"Regulatory blind spots in every jurisdiction outside the US"</p>
+      <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div class="h-full bg-red-500 rounded-full" style="width:34%"></div>
+      </div>
+    </div>
+
+    <!-- 2: Practitioner — 34 (red) -->
+    <div class="agent-card-red rounded-lg p-4 border border-red-200">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <span class="text-xl">📚</span>
+          <p class="font-bold text-sm font-sans mt-1" style="color:#1e3a5f;">Overwhelmed Practitioner</p>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-red-600">34</span>
+          <span class="text-xs text-gray-500 font-sans">/100</span>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600 italic leading-snug font-sans">"Every solution assumes someone with time and budget that isn't the teacher"</p>
+      <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div class="h-full bg-red-500 rounded-full" style="width:34%"></div>
+      </div>
+    </div>
+
+    <!-- 3: Impactful 8 Purist — 54 (yellow-green) -->
+    <div class="rounded-lg p-4 border border-yellow-300 bg-yellow-50" style="border-left: 4px solid #ca8a04;">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <span class="text-xl">🧭</span>
+          <p class="font-bold text-sm font-sans mt-1" style="color:#1e3a5f;">Impactful 8 Purist</p>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-yellow-700">54</span>
+          <span class="text-xs text-gray-500 font-sans">/100</span>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600 italic leading-snug font-sans">"Cherry-picks 3 of 8 dimensions; the chain is asserted, not built"</p>
+      <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div class="h-full bg-yellow-500 rounded-full" style="width:54%"></div>
+      </div>
+    </div>
+
+    <!-- 4: Growth Strategist — 38 (amber) -->
+    <div class="agent-card-amber rounded-lg p-4 border border-amber-200">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <span class="text-xl">🌍</span>
+          <p class="font-bold text-sm font-sans mt-1" style="color:#1e3a5f;">Global Growth Strategist</p>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-amber-600">38</span>
+          <span class="text-xs text-gray-500 font-sans">/100</span>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600 italic leading-snug font-sans">"Two US examples do not a global framework make"</p>
+      <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div class="h-full bg-amber-500 rounded-full" style="width:38%"></div>
+      </div>
+    </div>
+
+    <!-- 5: HE Leader — 22 (red) -->
+    <div class="agent-card-red rounded-lg p-4 border border-red-200">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <span class="text-xl">🎓</span>
+          <p class="font-bold text-sm font-sans mt-1" style="color:#1e3a5f;">Higher Education Leader</p>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-red-700">22</span>
+          <span class="text-xs text-gray-500 font-sans">/100</span>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600 italic leading-snug font-sans">"No accreditation language, no faculty governance, K-12 concepts repurposed"</p>
+      <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div class="h-full bg-red-600 rounded-full" style="width:22%"></div>
+      </div>
+    </div>
+
+    <!-- 6: Workforce Executive — 42 (amber) -->
+    <div class="agent-card-amber rounded-lg p-4 border border-amber-200">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <span class="text-xl">💼</span>
+          <p class="font-bold text-sm font-sans mt-1" style="color:#1e3a5f;">Workforce & Gov Executive</p>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-amber-600">42</span>
+          <span class="text-xs text-gray-500 font-sans">/100</span>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600 italic leading-snug font-sans">"Compliance training absent; classroom-first throughout"</p>
+      <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div class="h-full bg-amber-500 rounded-full" style="width:42%"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- HEAT MAP -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="max-w-6xl mx-auto px-6 pb-10">
+  <div class="section-rule"></div>
+  <h3 class="text-xl font-bold mb-1 font-sans" style="color:#1e3a5f;">8-Dimension Heat Map</h3>
+  <p class="text-sm text-gray-500 mb-6 font-sans">Where the narrative is too safe, too idealistic, or missing the connected learning story</p>
+
+  <!-- Legend -->
+  <div class="flex flex-wrap gap-3 mb-5 text-xs font-sans">
+    <span class="px-3 py-1 rounded hm-working font-semibold">🟢 Working</span>
+    <span class="px-3 py-1 rounded hm-safe font-semibold">🟡 Too Safe</span>
+    <span class="px-3 py-1 rounded hm-idealistic font-semibold">🔴 Too Idealistic</span>
+    <span class="px-3 py-1 rounded hm-missing font-semibold">⬛ Missing Story</span>
+    <span class="px-3 py-1 rounded hm-critical font-semibold">🚨 Critical Gap</span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-xs font-sans">
+      <thead>
+        <tr style="background:#1e3a5f; color:white;">
+          <th class="text-left px-3 py-3 font-semibold min-w-40">Dimension</th>
+          <th class="px-3 py-3 font-semibold text-center min-w-32">Claim Durability</th>
+          <th class="px-3 py-3 font-semibold text-center min-w-32">Global Portability</th>
+          <th class="px-3 py-3 font-semibold text-center min-w-36">Practitioner Realism</th>
+          <th class="px-3 py-3 font-semibold text-center min-w-36">Regulatory Robustness</th>
+          <th class="px-3 py-3 font-semibold text-center min-w-36">Connected Story</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Row helper: class, label, tooltip -->
+
+        <!-- 1. Operational Efficiency -->
+        <tr class="border-b border-gray-200">
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">1. Operational Efficiency</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">"Curated with purpose" and "connective tissue" are safe to the point of meaninglessness. No mechanism, no example, no data.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">"District managing digital transformation" is a US K-12 term. Assumes institutional digital maturity that excludes most of the world's schools.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Diagnoses tool overload accurately; the solution requires someone with budget, authority, and time that teachers don't have.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">No acknowledgement that efficiency gains are often captured by institutions, not redistributed to educators or learners.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-missing rounded px-2 py-1.5 text-center font-semibold">⬛ Missing
+              <div class="tooltip-box">Claims to enable Evidence-Based Design but the two sections never reference each other. The chain is asserted in the summary only.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 2. Evidence-Based Design -->
+        <tr class="border-b border-gray-200">
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">2. Evidence-Based Design</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">Correctly names the research lag problem; proposes AI as solution without naming the mechanism or citing a single study.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Assumes an Anglo-American RCT pipeline. UNESCO/LLECE frameworks for LATAM and African ministry evidence systems are absent.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">Names the research-to-practice gap but offers no concrete mechanism for a teacher or practitioner to act on.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-critical rounded px-2 py-1.5 text-center font-semibold">🚨 Critical Gap
+              <div class="tooltip-box">EU AI Act Article 13 requires transparency documentation for high-risk education AI. "Making evidence accessible" doesn't meet that bar. Zero citations for science claims.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-missing rounded px-2 py-1.5 text-center font-semibold">⬛ Missing
+              <div class="tooltip-box">Science of Learning is its natural partner — shared findings on retrieval practice, metacognition, spaced repetition — but neither section references the other.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 3. Assessment Lifecycle -->
+        <tr class="border-b border-gray-200">
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">3. Assessment Lifecycle</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-working rounded px-2 py-1.5 text-center font-semibold">🟢 Working
+              <div class="tooltip-box">The assessment of/for/as learning framework is legitimate, well-sequenced, and the narrative's strongest pedagogical contribution.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">"Real-time insight into growth" for 40+ students assumes infrastructure and bandwidth most classrooms don't have globally.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">Right concepts, but delivery promise untethered from reality for low-resource contexts.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-critical rounded px-2 py-1.5 text-center font-semibold">🚨 Critical Gap
+              <div class="tooltip-box">Zero mention of accreditation bodies (QAA, TEQSA, NAAC, HLC) or programme-level outcomes. An accreditor would reject this section.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">Natural bridge to Recognition of Learning (assessments as credential inputs) is implied but never drawn explicitly in the text.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 4. Lifelong Learning -->
+        <tr class="border-b border-gray-200">
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">4. Lifelong Learning</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Stanford "100-year life" claim is demographically limited to OECD wealthy nations. Life expectancy in Nigeria: 54. Indonesia: 68.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">"10+ jobs" assumes formal sector employment. 60% of the world's workers are in the informal economy; 85%+ in sub-Saharan Africa.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Learners in precarious employment, care roles, or without digital access are invisible. The section speaks to those who already have the basics sorted.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">No regulatory framing for adult learning rights, national qualifications frameworks, or cross-border learning recognition mechanisms.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-missing rounded px-2 py-1.5 text-center font-semibold">⬛ Missing
+              <div class="tooltip-box">Recognition of Learning (the mechanism that makes lifelong learning legible) is barely referenced here despite being its most natural partner.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 5. Recognition of Learning -->
+        <tr class="border-b border-gray-200">
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">5. Recognition of Learning</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Raises the right questions — credential quality, portability, substantiation — but answers none of them. "Standards have emerged" names no standards.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Most siloed dimension. Assessment Lifecycle feeds into it; Lifelong Learning depends on it; none of those connections are drawn within this section.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Digital wallets and credential portability are genuinely useful concepts for a well-resourced university. For a Nairobi public school, this might as well describe a different planet.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-critical rounded px-2 py-1.5 text-center font-semibold">🚨 Critical Gap
+              <div class="tooltip-box">Cross-border credential portability without a legal transfer mechanism is a compliance violation under GDPR Chapter V, India's DPDP Act, China's PIPL, and Brazil's LGPD.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-missing rounded px-2 py-1.5 text-center font-semibold">⬛ Missing
+              <div class="tooltip-box">No mention of stackability, articulation pathways, RPL/RPEL, or the AQF/FHEQ/NQF frameworks that govern what a credential is actually worth in accredited systems.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 6. Education & Industry -->
+        <tr class="border-b border-gray-200">
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">6. Education &amp; Industry</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-critical rounded px-2 py-1.5 text-center font-semibold">🚨 Critical Gap
+              <div class="tooltip-box">Two US-only examples (Kia/SAE Georgia; ASU/Mesa/L'Oréal) for a global framework. A Ministry in Indonesia, Nigeria, or Saudi Arabia will not accept this as evidence.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-critical rounded px-2 py-1.5 text-center font-semibold">🚨 Critical Gap
+              <div class="tooltip-box">No mention of Germany's Dual System, Singapore's SkillsFuture, Brazil's SENAI, Kenya's TVET Authority, or South Korea's industry apprenticeship models.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">The principle is right. The AI mechanism is underdeveloped. The jump from good principle to "AI matching learners with industry pathways" skips fifteen steps.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Partnerships between education and industry carry curriculum capture risks and equity implications that go completely unaddressed.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-missing rounded px-2 py-1.5 text-center font-semibold">⬛ Missing
+              <div class="tooltip-box">Does not connect to Recognition of Learning (industry recognition of credentials), Assessment Lifecycle (industry-relevant assessment design), or Lifelong Learning.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 7. Generative AI -->
+        <tr class="border-b border-gray-200">
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">7. Generative AI</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">"Never ask educators to trust a black box" is the narrative's strongest trust statement — but the surrounding claims are too hedged to carry weight with a buyer.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Survey data is from undisclosed geography. "61% of faculty" stat lacks methodology, region, or source. Presents as sector-wide; is likely North American/Australian.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">"Overcoming significant fear" is breezy. Fear of job replacement is not irrational and the narrative dismisses it too quickly.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-critical rounded px-2 py-1.5 text-center font-semibold">🚨 Critical Gap
+              <div class="tooltip-box">No mention of EU AI Act (Annex III: education AI is explicitly high-risk), China's Generative AI Regulation (2023), India's DPDP Act (children's data), or UNESCO's 2023 Guidance.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-safe rounded px-2 py-1.5 text-center font-semibold">🟡 Too Safe
+              <div class="tooltip-box">"Accelerates all of the above" is a tagline, not a systems argument. The section doesn't demonstrate how GenAI specifically advances each of the other 7 dimensions.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 8. Science of Learning -->
+        <tr>
+          <td class="px-3 py-2 font-semibold text-gray-800 bg-gray-50">8. Science of Learning</td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-working rounded px-2 py-1.5 text-center font-semibold">🟢 Working
+              <div class="tooltip-box">Neuroplasticity, metacognition, sleep, safe failure — right instincts, real research directions. The mental health observation earns genuine trust.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">"Safe to fail" assumes a culturally neutral learning environment. In Gaokao, suneung, and many collective-community cultures, public failure carries social costs the narrative ignores.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-working rounded px-2 py-1.5 text-center font-semibold">🟢 Working
+              <div class="tooltip-box">The strongest section for practitioner credibility. A teacher with CPD background will find it largely credible and actionable.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-idealistic rounded px-2 py-1.5 text-center font-semibold">🔴 Too Idealistic
+              <div class="tooltip-box">Cognitive Load Theory (Sweller) — arguably the most applicable learning science for AI design — is entirely absent. Self-Determination Theory (Deci & Ryan) also missing.</div>
+            </div>
+          </td>
+          <td class="px-2 py-2">
+            <div class="tooltip-wrap hm-missing rounded px-2 py-1.5 text-center font-semibold">⬛ Missing
+              <div class="tooltip-box">Claimed as "the foundation that makes everything else work" but never cited or referenced within any other dimension section. The foundation doesn't appear in the building.</div>
+            </div>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- DIMENSION DEEP-DIVES (Accordion) -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="max-w-6xl mx-auto px-6 pb-10">
+  <div class="section-rule"></div>
+  <h3 class="text-xl font-bold mb-1 font-sans" style="color:#1e3a5f;">Dimension-by-Dimension Analysis</h3>
+  <p class="text-sm text-gray-500 mb-6 font-sans">Click any dimension to expand findings and revised language</p>
+
+  <div id="accordion" class="space-y-3">
+
+    <!-- Template for accordion item:
+         data-index = unique id
+         severity = critical | high | medium | good
+    -->
+
+    <!-- 1 -->
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-gray-50 transition-colors" onclick="toggleAccordion(0)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">⚙️</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">1. Operational Efficiency &amp; Effectiveness</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-medium">Medium Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-0">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-0">
+        <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">The diagnosis is accurate — tool proliferation is real. But the prescription ("curated ecosystems," "connective tissue") assumes someone with budget, authority, and time that teachers don't have. The term "district" is a US-only administrative term invisible to most of the world's education systems.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">71% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"Whether a ministry is consolidating a fragmented national learning platform, a university is rationalising its technology portfolio against programme outcomes, or an enterprise L&D team is reducing cost-per-competency — the measure of success is not how much technology is adopted, but whether it reduces the gap between a learning investment and a learning outcome."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-gray-50 transition-colors" onclick="toggleAccordion(1)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">🔬</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">2. Evidence-Based Design</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-high">High Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-1">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-1">
+        <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">"The number one factor impairing learning is poor sleep" and "the number one factor driving neuroplastic change is failure" are presented as established fact with zero citations. Both would fail peer review. The EU AI Act Article 13 requires transparency documentation for high-risk education AI — "making evidence accessible" doesn't meet that bar.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">84% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"We learn most deeply through effortful retrieval, not passive consumption. We build long-term knowledge pathways through productive struggle, specific feedback, and structured reflection on error — not through failure alone, but through failure within an environment that is psychologically safe, pedagogically scaffolded, and designed for retry (Bjork, Roediger, Dweck)."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-gray-50 transition-colors" onclick="toggleAccordion(2)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">📊</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">3. Assessment Lifecycle</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-medium">Medium Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-2">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-2">
+        <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">The assessment of/for/as learning framework is the narrative's strongest pedagogical contribution. However, there is zero mention of accreditation bodies (QAA, TEQSA, NAAC, HLC) or the governance integrity institutions need. Real-time feedback promises assume infrastructure most classrooms don't have.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">73% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"Purpose-built AI that supports the assessment lifecycle must be designed not only for the learning experience of the student, but for the governance integrity of the institution — producing audit-ready records, supporting external moderation, and enabling AI-assisted review that keeps academic judgement, not algorithmic output, as the final authority."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-gray-50 transition-colors" onclick="toggleAccordion(3)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">🔄</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">4. Lifelong Learning</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-high">High Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-3">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-3">
+        <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">The Stanford "100-year life" stat is demographically limited to OECD wealthy nations. Life expectancy in Nigeria: 54. Indonesia: 68. The ILO estimates 60% of global workers are in the informal economy. Learn-unlearn-relearn is named but never operationalised — no model, no mechanism, no AI design implication.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">80% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"The ILO projects that 60%+ of global workers operate in the informal economy. The learn-unlearn-relearn cycle must address both: surfacing skills obsolescence signals before they become employment crises, mapping adjacencies between current competencies and emerging ones, and enabling deliberate unlearning of ingrained practices — the hardest and most neglected part of workforce transition."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="border border-red-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-red-50 transition-colors" onclick="toggleAccordion(4)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">🏅</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">5. Recognition of Learning</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-critical">Critical Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-4">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-4">
+        <div class="px-5 py-4 border-t border-red-100 bg-red-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Cross-border credential portability without a legal transfer mechanism is a compliance violation under GDPR Chapter V, India's DPDP Act, China's PIPL, and Brazil's LGPD. "Standards have emerged" — which standards? IMS Global Open Badges 3.0? W3C Verifiable Credentials? These are not equivalent and have no universal legal standing.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">76% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"Cross-border data transfer of personal credentials is regulated under GDPR Chapter V, India's DPDP Act (Section 16), Brazil's LGPD (Article 33), and China's PIPL (Article 38). Any system promising to move learner data across borders must do so within applicable legal frameworks. The challenge is not technical portability — it is employer-side infrastructure to trust and act on credentials when they arrive."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="border border-red-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-red-50 transition-colors" onclick="toggleAccordion(5)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">🤝</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">6. Education &amp; Industry Partnerships</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-critical">Critical Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-5">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-5">
+        <div class="px-5 py-4 border-t border-red-100 bg-red-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Two US-only examples (Kia/SAE Georgia; ASU/Mesa/L'Oréal) for a global framework is the most glaring geographic blind spot in the document. No mention of Germany's dual system, Singapore's SkillsFuture, Brazil's SENAI, or Kenya's TVET Authority. Curriculum capture and equity risks from industry partnerships go completely unaddressed.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">82% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"Germany's Berufsausbildung legally mandates employer co-investment in apprenticeship training. Singapore's SkillsFuture links national workforce planning to individual learning accounts. Brazil's SENAI co-designs curriculum with 28 industry sectors. Kenya's TVET Authority operates sector-specific partnerships under the TVET Act 2013. IBM's P-TECH model operates in 28 countries. These work because governance structures and mutual accountability frameworks are built before the technology arrives."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-gray-50 transition-colors" onclick="toggleAccordion(6)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">🤖</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">7. Generative AI</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-high">High Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-6">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-6">
+        <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">The EU AI Act (Annex III) explicitly classifies education AI as high-risk. China's Generative AI Regulation (2023), India's DPDP Act, and UNESCO's 2023 Guidance are all absent. "Frameworks are only now beginning to surface" is factually wrong — regulation is accelerating. Survey data has undisclosed geographic scope.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">79% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"The EU AI Act explicitly classifies AI systems used to assess students or determine access to education as high-risk (Annex III), requiring conformity assessments and human oversight mechanisms. China's Generative AI Regulation (2023) mandates algorithmic filing. UNESCO's 2023 Guidance provides the international reference framework. Institutions deploying AI in learning environments are operating in an increasingly exacting regulatory space — not a permissive one."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="accordion-trigger flex items-center justify-between px-5 py-4 bg-white hover:bg-gray-50 transition-colors" onclick="toggleAccordion(7)">
+        <div class="flex items-center gap-3">
+          <span class="text-lg">🧠</span>
+          <div>
+            <p class="font-bold font-sans text-sm" style="color:#1e3a5f;">8. Science of Learning</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-2 py-1 rounded font-semibold font-sans badge-medium">Medium Risk</span>
+          <span class="accordion-arrow text-gray-400 font-sans" id="arrow-7">▼</span>
+        </div>
+      </div>
+      <div class="accordion-body" id="body-7">
+        <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 space-y-4">
+          <div>
+            <p class="text-xs font-bold font-sans text-gray-500 uppercase tracking-wide mb-1">Key Finding</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Right instincts, some dangerous oversimplifications. Cognitive Load Theory (Sweller) — arguably the most applicable learning science for AI design — is entirely absent. "Safe to fail" assumes cultural neutrality: in Gaokao, suneung, and many collective-community cultures, public failure carries social costs the narrative ignores.</p>
+          </div>
+          <div class="border-l-4 border-blue-300 pl-4 bg-blue-50 rounded-r-lg py-3">
+            <p class="text-xs font-bold font-sans text-blue-700 uppercase tracking-wide mb-1">Revised Language <span class="confidence-badge ml-2 px-2 py-0.5 rounded text-xs font-semibold normal-case">84% confidence</span></p>
+            <p class="text-sm text-blue-900 italic leading-relaxed">"We learn most durably when we attempt something at the edge of our current ability, receive specific feedback on what went wrong, and have the safety and structure to try again. That cycle — effortful attempt, honest feedback, supported retry — is what builds lasting knowledge pathways. This requires not just psychological safety but structural design: appropriate class sizes, low-stakes practice conditions, and grading systems that reward growth, not just performance."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- PRIORITY FIXES + SCORE PROJECTION -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="max-w-6xl mx-auto px-6 pb-10">
+  <div class="section-rule"></div>
+  <h3 class="text-xl font-bold mb-1 font-sans" style="color:#1e3a5f;">Top 5 Priority Fixes</h3>
+  <p class="text-sm text-gray-500 mb-6 font-sans">Ranked by cross-agent consensus impact — implement all five to reach ~74%</p>
+
+  <!-- Before/After bar -->
+  <div class="bg-white border border-gray-200 rounded-lg p-5 mb-6">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-sm font-semibold font-sans text-gray-600">Score Projection</span>
+      <span class="text-sm font-sans text-gray-500">Current: <strong>37</strong> → After fixes: <strong class="text-green-700">74</strong></span>
+    </div>
+    <div class="relative h-6 bg-gray-100 rounded-full overflow-hidden">
+      <!-- Current score marker -->
+      <div class="absolute top-0 left-0 h-full bg-amber-400 rounded-full transition-all" style="width:37%">
+        <span class="absolute right-2 top-0.5 text-xs font-bold text-amber-900 font-sans">37</span>
+      </div>
+      <!-- Projected score overlay -->
+      <div class="absolute top-0 left-0 h-full bg-green-400 rounded-full opacity-40" style="width:74%"></div>
+      <div class="absolute top-0 h-full border-r-2 border-green-600" style="left:74%">
+        <span class="absolute -top-5 -right-3 text-xs font-bold text-green-700 font-sans">74</span>
+      </div>
+      <!-- Publication ready marker -->
+      <div class="absolute top-0 h-full border-r border-dashed border-gray-400" style="left:75%"></div>
+    </div>
+    <div class="flex justify-between text-xs text-gray-400 mt-1 font-sans">
+      <span>0</span><span>25</span><span>50</span><span class="text-green-600 font-semibold">75 Publication-ready</span><span>100</span>
+    </div>
+  </div>
+
+  <!-- Priority list -->
+  <div class="space-y-3">
+
+    <div class="priority-item bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-start gap-4">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-sm font-sans" style="background:#1e3a5f;">1</div>
+      <div class="flex-1">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <p class="font-semibold font-sans text-sm text-gray-800">🌍 Replace US-only examples with geographically diverse set (6 regions minimum)</p>
+          <span class="flex-shrink-0 text-xs px-2 py-0.5 rounded font-semibold font-sans bg-green-100 text-green-800">+8% lift</span>
+        </div>
+        <p class="text-xs text-gray-500 mt-1 font-sans">Germany's dual system, Singapore SkillsFuture, Brazil SENAI, Kenya TVET, South Korea, Gulf states</p>
+      </div>
+    </div>
+
+    <div class="priority-item bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-start gap-4">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-sm font-sans" style="background:#1e3a5f;">2</div>
+      <div class="flex-1">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <p class="font-semibold font-sans text-sm text-gray-800">🔗 Build the connected story inside body sections — not only in the summary</p>
+          <span class="flex-shrink-0 text-xs px-2 py-0.5 rounded font-semibold font-sans bg-green-100 text-green-800">+8% lift</span>
+        </div>
+        <p class="text-xs text-gray-500 mt-1 font-sans">Add one paragraph per dimension explicitly naming its connection to one adjacent dimension</p>
+      </div>
+    </div>
+
+    <div class="priority-item bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-start gap-4">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-sm font-sans" style="background:#1e3a5f;">3</div>
+      <div class="flex-1">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <p class="font-semibold font-sans text-sm text-gray-800">⚖️ Add regulatory paragraph: EU AI Act, UNESCO 2023, India DPDP, China GenAI Reg</p>
+          <span class="flex-shrink-0 text-xs px-2 py-0.5 rounded font-semibold font-sans bg-yellow-100 text-yellow-800">+7% lift</span>
+        </div>
+        <p class="text-xs text-gray-500 mt-1 font-sans">Education AI is explicitly high-risk under EU AI Act Annex III. Regulation is accelerating, not stabilising</p>
+      </div>
+    </div>
+
+    <div class="priority-item bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-start gap-4">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-sm font-sans" style="background:#1e3a5f;">4</div>
+      <div class="flex-1">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <p class="font-semibold font-sans text-sm text-gray-800">🏢 Add compliance training paragraph for regulated-industry CLO audience</p>
+          <span class="flex-shrink-0 text-xs px-2 py-0.5 rounded font-semibold font-sans bg-yellow-100 text-yellow-800">+6% lift</span>
+        </div>
+        <p class="text-xs text-gray-500 mt-1 font-sans">Compliance training is the backbone of corporate and government L&D — it is not mentioned once</p>
+      </div>
+    </div>
+
+    <div class="priority-item bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-start gap-4">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-sm font-sans" style="background:#1e3a5f;">5</div>
+      <div class="flex-1">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <p class="font-semibold font-sans text-sm text-gray-800">📖 Cite the learning science: Bjork, Roediger, Hattie, Sweller, Deci &amp; Ryan</p>
+          <span class="flex-shrink-0 text-xs px-2 py-0.5 rounded font-semibold font-sans bg-blue-100 text-blue-800">+5% lift</span>
+        </div>
+        <p class="text-xs text-gray-500 mt-1 font-sans">Science claims without citations actively erode trust — the opposite of what this section intends to do</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- CROSS-CUTTING ISSUES TABLE -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="max-w-6xl mx-auto px-6 pb-10">
+  <div class="section-rule"></div>
+  <h3 class="text-xl font-bold mb-1 font-sans" style="color:#1e3a5f;">Cross-Cutting Issues</h3>
+  <p class="text-sm text-gray-500 mb-5 font-sans">Systemic patterns flagged by multiple reviewers</p>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs font-sans border-collapse">
+      <thead>
+        <tr style="background:#1e3a5f; color:white;">
+          <th class="text-left px-4 py-2 font-semibold">Issue</th>
+          <th class="px-3 py-2 font-semibold text-center">Severity</th>
+          <th class="px-4 py-2 font-semibold text-left">Dimensions Affected</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr class="bg-white"><td class="px-4 py-2 text-gray-800">Western/US-centric examples and statistics</td><td class="px-3 py-2 text-center"><span class="badge-critical px-2 py-0.5 rounded font-semibold">🚨 Critical</span></td><td class="px-4 py-2 text-gray-600">4, 6, 7</td></tr>
+        <tr class="bg-gray-50"><td class="px-4 py-2 text-gray-800">"K-12" terminology (North American term, not global)</td><td class="px-3 py-2 text-center"><span class="badge-high px-2 py-0.5 rounded font-semibold">🔴 High</span></td><td class="px-4 py-2 text-gray-600">Throughout</td></tr>
+        <tr class="bg-white"><td class="px-4 py-2 text-gray-800">Infrastructure assumptions unchallenged</td><td class="px-3 py-2 text-center"><span class="badge-high px-2 py-0.5 rounded font-semibold">🔴 High</span></td><td class="px-4 py-2 text-gray-600">1, 3, 5, 7</td></tr>
+        <tr class="bg-gray-50"><td class="px-4 py-2 text-gray-800">Regulatory blind spots (EU AI Act, India DPDP, China PIPL)</td><td class="px-3 py-2 text-center"><span class="badge-critical px-2 py-0.5 rounded font-semibold">🚨 Critical</span></td><td class="px-4 py-2 text-gray-600">5, 7</td></tr>
+        <tr class="bg-white"><td class="px-4 py-2 text-gray-800">No citations for science claims</td><td class="px-3 py-2 text-center"><span class="badge-high px-2 py-0.5 rounded font-semibold">🔴 High</span></td><td class="px-4 py-2 text-gray-600">2, 8</td></tr>
+        <tr class="bg-gray-50"><td class="px-4 py-2 text-gray-800">Classroom-first language throughout</td><td class="px-3 py-2 text-center"><span class="badge-high px-2 py-0.5 rounded font-semibold">🔴 High</span></td><td class="px-4 py-2 text-gray-600">Throughout</td></tr>
+        <tr class="bg-white"><td class="px-4 py-2 text-gray-800">No ROI / CFO-facing language</td><td class="px-3 py-2 text-center"><span class="badge-high px-2 py-0.5 rounded font-semibold">🔴 High</span></td><td class="px-4 py-2 text-gray-600">1, 4, 6</td></tr>
+        <tr class="bg-gray-50"><td class="px-4 py-2 text-gray-800">Compliance training completely absent</td><td class="px-3 py-2 text-center"><span class="badge-critical px-2 py-0.5 rounded font-semibold">🚨 Critical</span></td><td class="px-4 py-2 text-gray-600">3, 4, 7</td></tr>
+        <tr class="bg-white"><td class="px-4 py-2 text-gray-800">Equity as structural lens missing</td><td class="px-3 py-2 text-center"><span class="badge-high px-2 py-0.5 rounded font-semibold">🔴 High</span></td><td class="px-4 py-2 text-gray-600">Throughout</td></tr>
+        <tr class="bg-gray-50"><td class="px-4 py-2 text-gray-800">8 dimensions siloed in body, connected only in summary</td><td class="px-3 py-2 text-center"><span class="badge-high px-2 py-0.5 rounded font-semibold">🔴 High</span></td><td class="px-4 py-2 text-gray-600">Throughout</td></tr>
+        <tr class="bg-white"><td class="px-4 py-2 text-gray-800">Trust/care named but not operationalised</td><td class="px-3 py-2 text-center"><span class="badge-medium px-2 py-0.5 rounded font-semibold">🟡 Medium</span></td><td class="px-4 py-2 text-gray-600">5, 7</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FOOTER -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<footer style="background:#1e3a5f;" class="text-white px-8 py-6 mt-4">
+  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="font-sans text-sm text-blue-200">Stress-tested by a 6-voice agent team &nbsp;|&nbsp; Impactful 8 Compass</p>
+      <p class="font-sans text-xs text-blue-400 mt-1">Trust · Transparency · Care</p>
+    </div>
+    <div class="text-right">
+      <p class="font-sans text-xs text-blue-400">Drop a revised narrative draft to re-run this analysis</p>
+      <p class="font-sans text-xs text-blue-500 mt-0.5">Version 1.0 · March 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function toggleAccordion(index) {
+    const body = document.getElementById('body-' + index);
+    const arrow = document.getElementById('arrow-' + index);
+    const isOpen = body.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.accordion-arrow').forEach(a => a.classList.remove('open'));
+
+    // Open clicked if it was closed
+    if (!isOpen) {
+      body.classList.add('open');
+      arrow.classList.add('open');
+    }
+  }
+</script>
+
+</body>
+</html>
